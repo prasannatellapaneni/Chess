@@ -41,6 +41,11 @@ dependencies {
     implementation("com.google.android.material:material:1.11.0")
     implementation("androidx.constraintlayout:constraintlayout:2.1.4")
 
+    // Stockfish chess engine (Java port)
+    //implementation("com.github.bhlangonijr:chesslib:1.3.5")
+    // For async operations
+    implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.7.3")
+
     // Add this for vector drawable support
     implementation("androidx.vectordrawable:vectordrawable:1.1.0")
 

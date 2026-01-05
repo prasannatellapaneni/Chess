@@ -1,7 +1,5 @@
 package com.example.chess
 
-import android.content.Context
-
 enum class PieceType {
     KING, QUEEN, ROOK, BISHOP, KNIGHT, PAWN
 }

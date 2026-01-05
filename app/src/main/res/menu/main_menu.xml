@@ -9,6 +9,18 @@
         app:showAsAction="never" />
 
     <item
+        android:id="@+id/action_stockfish_settings"
+        android:title="Stockfish"
+        android:icon="@android:drawable/ic_menu_manage"
+        app:showAsAction="never" />
+
+    <item
+        android:id="@+id/action_get_hint"
+        android:title="Get Hint"
+        android:icon="@android:drawable/ic_menu_help"
+        app:showAsAction="ifRoom" />
+
+    <item
         android:id="@+id/action_sound_toggle"
         android:title="@string/menu_sound_on"
         android:checkable="true"
@@ -36,6 +48,6 @@
         android:id="@+id/action_reset_game"
         android:title="@string/menu_reset_game"
         android:icon="@android:drawable/ic_menu_revert"
-        app:showAsAction="never" />
+        app:showAsAction="ifRoom" />
 
 </menu>
