@@ -8,6 +8,7 @@ import android.widget.Button
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
 
+
 class MainActivity : AppCompatActivity() {
 
     private lateinit var chessView: ChessView
@@ -52,14 +53,8 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun updateBoardColors() {
-        val currentTheme = ThemeManager.getSavedTheme(this)
-        val colors = ThemeManager.boardColors[currentTheme]
-        colors?.let { (lightColorRes, darkColorRes) ->
-            chessView.setBoardColors(
-                getColor(lightColorRes),
-                getColor(darkColorRes)
-            )
-        }
+        val (lightColor, darkColor) = ThemeManager.getCurrentThemeColors(this)
+        chessView.setBoardColors(lightColor, darkColor)
     }
 
     fun restartWithTheme() {
@@ -104,7 +99,6 @@ class MainActivity : AppCompatActivity() {
                 Toast.makeText(this, "Slow Animation", Toast.LENGTH_SHORT).show()
                 true
             }
-            else -> super.onOptionsItemSelected(item)
             else -> super.onOptionsItemSelected(item)
         }
     }

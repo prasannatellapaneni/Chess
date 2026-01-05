@@ -4,26 +4,38 @@
 
     <item
         android:id="@+id/action_change_theme"
-        android:title="Change Theme"
+        android:title="@string/menu_change_theme"
         android:icon="@android:drawable/ic_menu_sort_by_size"
         app:showAsAction="never" />
 
     <item
         android:id="@+id/action_sound_toggle"
-        android:title="Sound: On"
+        android:title="@string/menu_sound_on"
         android:checkable="true"
         android:checked="true"
         app:showAsAction="never" />
 
     <item
-        android:id="@+id/action_reset_game"
-        android:title="Reset Game"
-        android:icon="@android:drawable/ic_menu_revert"
-        app:showAsAction="never" />
+        android:id="@+id/action_animation_menu"
+        android:title="@string/menu_animation_speed"
+        app:showAsAction="never">
+        <menu>
+            <item
+                android:id="@+id/action_animation_fast"
+                android:title="@string/menu_animation_fast" />
+            <item
+                android:id="@+id/action_animation_normal"
+                android:title="@string/menu_animation_normal" />
+            <item
+                android:id="@+id/action_animation_slow"
+                android:title="@string/menu_animation_slow" />
+        </menu>
+    </item>
 
     <item
-        android:id="@+id/action_animation_speed"
-        android:title="Animation Speed"
+        android:id="@+id/action_reset_game"
+        android:title="@string/menu_reset_game"
+        android:icon="@android:drawable/ic_menu_revert"
         app:showAsAction="never" />
 
 </menu>

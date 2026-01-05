@@ -2,7 +2,7 @@ package com.example.chess
 
 import android.content.Context
 import android.content.SharedPreferences
-import androidx.appcompat.app.AppCompatDelegate
+import androidx.core.content.ContextCompat
 
 object ThemeManager {
 
@@ -12,65 +12,89 @@ object ThemeManager {
     const val THEME_BLUE = "blue"
     const val THEME_PURPLE = "purple"
 
+    // Preference constants
     private const val PREF_NAME = "chess_preferences"
     private const val KEY_THEME = "selected_theme"
-
-    // Default theme
     private const val DEFAULT_THEME = THEME_CLASSIC
-
-    // Theme resources mapping
-    private val themeResources = mapOf(
-        THEME_CLASSIC to R.style.Theme_ChessApp,
-        THEME_GREEN to R.style.Theme_ChessApp_Green,
-        THEME_BLUE to R.style.Theme_ChessApp_Blue,
-        THEME_PURPLE to R.style.Theme_ChessApp_Purple,
-
-    )
-
-    // Board colors mapping
-    val boardColors = mapOf(
-        THEME_CLASSIC to Pair(R.color.light_square_classic, R.color.dark_square_classic),
-        THEME_GREEN to Pair(R.color.light_square_green, R.color.dark_square_green),
-        THEME_BLUE to Pair(R.color.light_square_blue, R.color.dark_square_blue),
-        THEME_PURPLE to Pair(R.color.light_square_purple, R.color.dark_square_purple),
-
-    )
-
-    // Theme names for display
-    val themeNames = mapOf(
-        THEME_CLASSIC to "Classic Brown",
-        THEME_GREEN to "Green",
-        THEME_BLUE to "Blue",
-        THEME_PURPLE to "Purple",
-
-    )
 
     // Save selected theme
     fun saveTheme(context: Context, theme: String) {
-        val prefs = context.getSharedPreferences(PREF_NAME, Context.MODE_PRIVATE)
-        prefs.edit().putString(KEY_THEME, theme).apply()
+        getPreferences(context).edit().putString(KEY_THEME, theme).apply()
     }
 
     // Get saved theme
     fun getSavedTheme(context: Context): String {
-        val prefs = context.getSharedPreferences(PREF_NAME, Context.MODE_PRIVATE)
-        return prefs.getString(KEY_THEME, DEFAULT_THEME) ?: DEFAULT_THEME
+        return getPreferences(context).getString(KEY_THEME, DEFAULT_THEME) ?: DEFAULT_THEME
     }
 
-    // Get theme resource ID
-    fun getThemeResource(theme: String): Int {
-        return themeResources[theme] ?: R.style.Theme_ChessApp
+    // Get theme display name
+    fun getThemeName(context: Context, theme: String): String {
+        return when (theme) {
+            THEME_CLASSIC -> context.getString(R.string.theme_classic)
+            THEME_GREEN -> context.getString(R.string.theme_green)
+            THEME_BLUE -> context.getString(R.string.theme_blue)
+            THEME_PURPLE -> context.getString(R.string.theme_purple)
+            else -> context.getString(R.string.theme_classic)
+        }
+    }
+
+    // Get theme colors
+    fun getThemeColors(context: Context, theme: String): Pair<Int, Int> {
+        val (lightColorRes, darkColorRes) = when (theme) {
+            THEME_CLASSIC -> Pair(R.color.light_square_classic, R.color.dark_square_classic)
+            THEME_GREEN -> Pair(R.color.light_square_green, R.color.dark_square_green)
+            THEME_BLUE -> Pair(R.color.light_square_blue, R.color.dark_square_blue)
+            THEME_PURPLE -> Pair(R.color.light_square_purple, R.color.dark_square_purple)
+            else -> Pair(R.color.light_square_classic, R.color.dark_square_classic)
+        }
+
+        return Pair(
+            ContextCompat.getColor(context, lightColorRes),
+            ContextCompat.getColor(context, darkColorRes)
+        )
+    }
+
+    // Get current theme colors
+    fun getCurrentThemeColors(context: Context): Pair<Int, Int> {
+        return getThemeColors(context, getSavedTheme(context))
+    }
+
+    // Get theme style resource
+    fun getThemeStyle(theme: String): Int {
+        return when (theme) {
+            THEME_CLASSIC -> R.style.Theme_ChessApp
+            THEME_GREEN -> R.style.Theme_ChessApp_Green
+            THEME_BLUE -> R.style.Theme_ChessApp_Blue
+            THEME_PURPLE -> R.style.Theme_ChessApp_Purple
+            else -> R.style.Theme_ChessApp
+        }
     }
 
     // Apply theme to activity
     fun applyTheme(context: Context) {
         val theme = getSavedTheme(context)
-        val themeResId = getThemeResource(theme)
-        context.setTheme(themeResId)
+        context.setTheme(getThemeStyle(theme))
     }
 
     // Get all available themes
     fun getAvailableThemes(): List<String> {
         return listOf(THEME_CLASSIC, THEME_GREEN, THEME_BLUE, THEME_PURPLE)
+    }
+
+    // Get all themes with their display names
+    fun getThemesWithNames(context: Context): List<Pair<String, String>> {
+        return getAvailableThemes().map { themeId ->
+            Pair(themeId, getThemeName(context, themeId))
+        }
+    }
+
+    // Get current theme name
+    fun getCurrentThemeName(context: Context): String {
+        return getThemeName(context, getSavedTheme(context))
+    }
+
+    // Private helper
+    private fun getPreferences(context: Context): SharedPreferences {
+        return context.getSharedPreferences(PREF_NAME, Context.MODE_PRIVATE)
     }
 }

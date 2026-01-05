@@ -244,10 +244,19 @@ class ChessView @JvmOverloads constructor(
         }
 
         val status = if (chessBoard.gameOver) {
-            "Game Over! ${if (chessBoard.currentPlayer == Player.WHITE) "Black" else "White"} wins!"
+            val winner = if (chessBoard.currentPlayer == Player.WHITE)
+                context.getString(R.string.black_wins)
+            else
+                context.getString(R.string.white_wins)
+            "${context.getString(R.string.game_over)} $winner"
         } else {
-            "Current Player: ${chessBoard.currentPlayer}"
+            val playerName = if (chessBoard.currentPlayer == Player.WHITE)
+                context.getString(R.string.white_wins).replace(" wins!", "")
+            else
+                context.getString(R.string.black_wins).replace(" wins!", "")
+            context.getString(R.string.current_player, playerName)
         }
+
 
         canvas.drawText(status, 20f, 40f, statusPaint)
 
@@ -257,7 +266,7 @@ class ChessView @JvmOverloads constructor(
             textSize = 30f
             textAlign = Paint.Align.RIGHT
         }
-        canvas.drawText("Reset Game", width.toFloat() - 20f, 40f, resetPaint)
+        canvas.drawText(context.getString(R.string.reset_game), width.toFloat() - 20f, 40f, resetPaint)
     }
 
     override fun onTouchEvent(event: MotionEvent): Boolean {

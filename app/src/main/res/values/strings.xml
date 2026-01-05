@@ -1,4 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
 <resources>
-<string name="app_name">Chess Master</string>
-<!-- You can add more strings here later -->
+    <!-- App name -->
+    <string name="app_name">Chess Master</string>
+
+    <!-- Main Activity -->
+    <string name="chess_game_title">Chess Game</string>
+    <string name="reset_game">Reset Game</string>
+    <string name="game_reset">Game Reset!</string>
+    <string name="white_turn">White\'s turn</string>
+
+    <!-- Game status messages -->
+    <string name="game_over">Game Over!</string>
+    <string name="black_wins">Black wins!</string>
+    <string name="white_wins">White wins!</string>
+    <string name="current_player">Current Player: %s</string>
+
+    <!-- Menu items -->
+    <string name="menu_change_theme">Change Theme</string>
+    <string name="menu_sound_on">Sound: On</string>
+    <string name="menu_sound_off">Sound: Off</string>
+    <string name="menu_reset_game">Reset Game</string>
+    <string name="menu_animation_speed">Animation Speed</string>
+    <string name="menu_animation_fast">Fast</string>
+    <string name="menu_animation_normal">Normal</string>
+    <string name="menu_animation_slow">Slow</string>
+
+    <!-- Theme selection -->
+    <string name="theme_dialog_title">Choose Theme</string>
+    <string name="theme_select">Select a theme:</string>
+    <string name="theme_apply">Apply</string>
+    <string name="theme_cancel">Cancel</string>
+
+    <!-- Theme names -->
+    <string name="theme_classic">Classic Brown</string>
+    <string name="theme_green">Green</string>
+    <string name="theme_blue">Blue</string>
+    <string name="theme_purple">Purple</string>
+
+    <!-- Animation speed toasts -->
+    <string name="animation_fast">Fast Animation</string>
+    <string name="animation_normal">Normal Animation</string>
+    <string name="animation_slow">Slow Animation</string>
 </resources>

@@ -5,7 +5,6 @@ import android.graphics.Color
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
-import android.view.ViewGroup
 import android.widget.RadioButton
 import android.widget.RadioGroup
 import androidx.appcompat.app.AlertDialog
@@ -26,37 +25,29 @@ class ThemeSelectionDialogFragment : DialogFragment() {
         // Create radio buttons for each theme
         ThemeManager.getAvailableThemes().forEach { themeId ->
             val radioButton = RadioButton(requireContext()).apply {
-                text = ThemeManager.themeNames[themeId]
+                text = ThemeManager.getThemeName(requireContext(), themeId)
                 tag = themeId
                 id = View.generateViewId()
-
-                // Set text color to be visible in dialog
                 setTextColor(Color.BLACK)
-
-                // Check current theme
                 isChecked = themeId == currentTheme
             }
 
-            // Add theme color preview
-            val colors = ThemeManager.boardColors[themeId]
-            colors?.let { (lightColorRes, darkColorRes) ->
-                val lightColor = requireContext().getColor(lightColorRes)
-                val darkColor = requireContext().getColor(darkColorRes)
+            // Add theme color preview using the new ThemeManager method
+            val (lightColor, darkColor) = ThemeManager.getThemeColors(requireContext(), themeId)
 
-                // Create a small color preview
-                radioButton.setCompoundDrawablesWithIntrinsicBounds(
-                    createColorDrawable(lightColor, darkColor),
-                    null, null, null
-                )
-                radioButton.compoundDrawablePadding = 16
-            }
+            // Create a small color preview
+            radioButton.setCompoundDrawablesWithIntrinsicBounds(
+                createColorDrawable(lightColor, darkColor),
+                null, null, null
+            )
+            radioButton.compoundDrawablePadding = 16
 
             radioGroup.addView(radioButton)
         }
 
         builder.setView(view)
-            .setTitle("Choose Theme")
-            .setPositiveButton("Apply") { _, _ ->
+            .setTitle(R.string.theme_dialog_title)
+            .setPositiveButton(R.string.theme_apply) { _, _ ->
                 val selectedId = radioGroup.checkedRadioButtonId
                 val selectedRadioButton = view.findViewById<RadioButton>(selectedId)
                 val selectedTheme = selectedRadioButton.tag as String
@@ -66,7 +57,7 @@ class ThemeSelectionDialogFragment : DialogFragment() {
                     (requireActivity() as MainActivity).restartWithTheme()
                 }
             }
-            .setNegativeButton("Cancel", null)
+            .setNegativeButton(R.string.theme_cancel, null)
 
         return builder.create()
     }
