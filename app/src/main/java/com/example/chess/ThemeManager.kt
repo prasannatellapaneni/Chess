@@ -38,7 +38,7 @@ object ThemeManager {
         }
     }
 
-    // Get theme colors
+    // Get theme colors - returns actual Color integers
     fun getThemeColors(context: Context, theme: String): Pair<Int, Int> {
         val (lightColorRes, darkColorRes) = when (theme) {
             THEME_CLASSIC -> Pair(R.color.light_square_classic, R.color.dark_square_classic)
@@ -81,7 +81,7 @@ object ThemeManager {
         return listOf(THEME_CLASSIC, THEME_GREEN, THEME_BLUE, THEME_PURPLE)
     }
 
-    // Get all themes with their display names
+    // Get all themes with display names
     fun getThemesWithNames(context: Context): List<Pair<String, String>> {
         return getAvailableThemes().map { themeId ->
             Pair(themeId, getThemeName(context, themeId))

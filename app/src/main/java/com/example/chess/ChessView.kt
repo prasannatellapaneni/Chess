@@ -18,7 +18,7 @@ class ChessView @JvmOverloads constructor(
 
     private val chessBoard = ChessBoard()
 
-    // Changed from 'val' to 'var' so we can update them
+    // FIXED: Changed from 'val' to 'var'
     private var lightSquareColor = Color.parseColor("#F0D9B5")
     private var darkSquareColor = Color.parseColor("#B58863")
 
@@ -28,8 +28,8 @@ class ChessView @JvmOverloads constructor(
     private var boardTop = 0f
     private var boardLeft = 0f
 
-    // Sound manager
-    private lateinit var soundManager: SoundManager
+    // Sound manager - made public
+    lateinit var soundManager: SoundManager
     private var soundEnabled = true
 
     // Animation properties
@@ -128,11 +128,11 @@ class ChessView @JvmOverloads constructor(
                             if ((row == fromRow && col == fromCol) || (row == toRow && col == toCol)) {
                                 // Draw highlight overlay
                                 canvas.drawRect(left, top, left + squareSize, top + squareSize, Paint().apply {
-                                    color = Color.argb(100, 255, 255, 0) // Yellow highlight
+                                    setColor(Color.argb(100, 255, 255, 0))
                                 })
                             }
                         } catch (e: Exception) {
-                            // Ignore invalid move format
+                            // Ignore
                         }
                     }
                 }
@@ -167,7 +167,7 @@ class ChessView @JvmOverloads constructor(
     private fun drawPieces(canvas: Canvas) {
         val currentTime = System.currentTimeMillis()
 
-        // Draw capture animation first (behind everything)
+        // Draw capture animation first
         drawCaptureAnimation(canvas, currentTime)
 
         // Draw all pieces except the animated one
@@ -192,7 +192,6 @@ class ChessView @JvmOverloads constructor(
         if (currentAnimation != null && !currentAnimation!!.isFinished(currentTime)) {
             drawAnimatedPiece(canvas, currentAnimation!!, currentTime)
         } else if (currentAnimation != null && currentAnimation!!.isFinished(currentTime)) {
-            // Animation finished
             currentAnimation = null
         }
     }
@@ -203,13 +202,11 @@ class ChessView @JvmOverloads constructor(
             val left = boardLeft + col * squareSize
             val top = boardTop + row * squareSize
 
-            // Calculate size with some padding
             val padding = squareSize * 0.1f
             val drawLeft = left + padding
             val drawTop = top + padding
             val drawSize = squareSize - padding * 2
 
-            // Draw the piece bitmap
             val destRect = RectF(drawLeft, drawTop, drawLeft + drawSize, drawTop + drawSize)
             canvas.drawBitmap(bitmap, null, destRect, null)
         }
@@ -273,7 +270,6 @@ class ChessView @JvmOverloads constructor(
             val padding = squareSize * 0.1f
             val drawSize = squareSize - padding * 2
 
-            // Fade out and shrink
             val scale = 1 - progress * 0.5f
             val scaledSize = drawSize * scale
 
@@ -384,6 +380,7 @@ class ChessView @JvmOverloads constructor(
         return true
     }
 
+    // FIXED: Proper when expression with MoveResult
     private fun handleSquareClick(row: Int, col: Int) {
         if (chessBoard.gameOver) return
 
@@ -408,11 +405,10 @@ class ChessView @JvmOverloads constructor(
             val result = chessBoard.movePiece(selectedPos.first, selectedPos.second, row, col)
 
             when (result) {
-                is ChessBoard.MoveResult.Success -> {
+                is MoveResult.Success -> {
                     // Get the moved piece
                     val movedPiece = chessBoard.getPieceAt(row, col)
                     if (movedPiece != null) {
-                        // Start movement animation
                         startAnimation(
                             movedPiece,
                             selectedPos.first,
@@ -428,7 +424,7 @@ class ChessView @JvmOverloads constructor(
                         startCaptureAnimation(pieceToCapture, row, col)
                     }
 
-                    // Play sound after a small delay so it syncs with animation
+                    // Play sound
                     postDelayed({
                         when {
                             result.checkmate -> playCheckmateSound()
@@ -439,7 +435,7 @@ class ChessView @JvmOverloads constructor(
                         onMoveListener?.invoke()
                     }, 50)
                 }
-                is ChessBoard.MoveResult.Invalid -> {
+                is MoveResult.Invalid -> {
                     playInvalidSound()
                 }
             }
@@ -508,7 +504,7 @@ class ChessView @JvmOverloads constructor(
         }
     }
 
-    // Easing function for smooth animation
+    // Easing function
     private fun easeInOutCubic(t: Float): Float {
         return if (t < 0.5f) 4 * t * t * t else 1 - (-2 * t + 2).pow(3) / 2
     }
@@ -544,14 +540,13 @@ class ChessView @JvmOverloads constructor(
         suggestedMove = move
         invalidate()
 
-        // Clear highlight after 3 seconds
         postDelayed({
             suggestedMove = null
             invalidate()
         }, 3000)
     }
 
-    // Sound control methods
+    // Sound methods
     fun playMoveSound() {
         if (soundEnabled && ::soundManager.isInitialized) soundManager.playMoveSound()
     }

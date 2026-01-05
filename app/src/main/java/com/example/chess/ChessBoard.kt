@@ -1,8 +1,8 @@
 package com.example.chess
 
-import kotlin.random.Random
+import kotlin.math.abs
 
-// MoveResult sealed class for detailed move feedback
+// MoveResult must be a top-level sealed class or inside ChessBoard
 sealed class MoveResult {
     object Invalid : MoveResult()
     data class Success(
@@ -20,7 +20,7 @@ class ChessBoard {
     var gameOver = false
 
     var vsComputer: Boolean = false
-    var computerPlayer: Player = Player.BLACK  // Computer plays as black by default
+    var computerPlayer: Player = Player.BLACK
     var computerThinking: Boolean = false
 
     init {
@@ -66,27 +66,25 @@ class ChessBoard {
         return null
     }
 
-    // Main movePiece method that returns MoveResult
+    // FIXED: Returns MoveResult instead of Boolean
     fun movePiece(fromRow: Int, fromCol: Int, toRow: Int, toCol: Int): MoveResult {
         val piece = getPieceAt(fromRow, fromCol)
         if (piece == null || piece.player != currentPlayer) {
             return MoveResult.Invalid
         }
 
-        // Check if move is valid
         if (!isValidMove(piece, fromRow, fromCol, toRow, toCol)) {
             return MoveResult.Invalid
         }
 
-        // Store the target piece (for capture detection)
         val targetPiece = getPieceAt(toRow, toCol)
 
-        // Check if move would capture own piece
+        // Can't capture your own piece
         if (targetPiece != null && targetPiece.player == currentPlayer) {
             return MoveResult.Invalid
         }
 
-        // Check for king capture (checkmate)
+        // Actually make the move
         val captured = targetPiece != null
         val isCheckmate = captured && targetPiece?.type == PieceType.KING
 
@@ -94,7 +92,7 @@ class ChessBoard {
             gameOver = true
         }
 
-        // Actually make the move
+        // Move piece
         board[toRow][toCol] = piece
         board[fromRow][fromCol] = null
         piece.row = toRow
@@ -105,12 +103,12 @@ class ChessBoard {
 
         return MoveResult.Success(
             captured = captured,
-            check = false, // Simplified - no check detection for now
+            check = false, // Simplified for now
             checkmate = isCheckmate
         )
     }
 
-    // Simple boolean version for compatibility
+    // Keep boolean version for compatibility
     fun movePieceSimple(fromRow: Int, fromCol: Int, toRow: Int, toCol: Int): Boolean {
         return when (movePiece(fromRow, fromCol, toRow, toCol)) {
             is MoveResult.Success -> true
@@ -118,38 +116,8 @@ class ChessBoard {
         }
     }
 
-    // Make computer move from algebraic notation
-    fun makeComputerMove(move: String): Boolean {
-        return when (movePieceFromAlgebraic(move)) {
-            is MoveResult.Success -> true
-            is MoveResult.Invalid -> false
-        }
-    }
-
-    // Move piece from algebraic notation
-    fun movePieceFromAlgebraic(move: String): MoveResult {
-        if (move.length < 4) return MoveResult.Invalid
-
-        try {
-            // Parse algebraic notation (e.g., "e2e4")
-            val fromFile = move[0]
-            val fromRank = move[1]
-            val toFile = move[2]
-            val toRank = move[3]
-
-            val fromCol = fromFile - 'a'
-            val fromRow = 8 - (fromRank - '0')
-            val toCol = toFile - 'a'
-            val toRow = 8 - (toRank - '0')
-
-            return movePiece(fromRow, fromCol, toRow, toCol)
-        } catch (e: Exception) {
-            return MoveResult.Invalid
-        }
-    }
-
+    // FIXED: Proper path checking for queens, rooks, bishops
     private fun isValidMove(piece: ChessPiece, fromRow: Int, fromCol: Int, toRow: Int, toCol: Int): Boolean {
-        // Simplified movement rules
         val rowDiff = toRow - fromRow
         val colDiff = toCol - fromCol
 
@@ -157,23 +125,52 @@ class ChessBoard {
             PieceType.PAWN -> {
                 val direction = if (piece.player == Player.WHITE) 1 else -1
                 when {
-                    colDiff == 0 && rowDiff == direction -> getPieceAt(toRow, toCol) == null
+                    // Forward move
+                    colDiff == 0 && rowDiff == direction ->
+                        getPieceAt(toRow, toCol) == null
+
+                    // Double move from starting position
                     colDiff == 0 && rowDiff == 2 * direction &&
                             ((fromRow == 1 && piece.player == Player.WHITE) ||
                                     (fromRow == 6 && piece.player == Player.BLACK)) ->
-                        getPieceAt(toRow, toCol) == null && getPieceAt(fromRow + direction, fromCol) == null
-                    Math.abs(colDiff) == 1 && rowDiff == direction ->
-                        getPieceAt(toRow, toCol) != null && getPieceAt(toRow, toCol)?.player != piece.player
+                        getPieceAt(toRow, toCol) == null &&
+                                getPieceAt(fromRow + direction, fromCol) == null
+
+                    // Capture
+                    abs(colDiff) == 1 && rowDiff == direction ->
+                        getPieceAt(toRow, toCol) != null &&
+                                getPieceAt(toRow, toCol)?.player != piece.player
+
                     else -> false
                 }
             }
-            PieceType.ROOK -> (rowDiff == 0 || colDiff == 0) && isPathClear(fromRow, fromCol, toRow, toCol)
-            PieceType.KNIGHT -> (Math.abs(rowDiff) == 2 && Math.abs(colDiff) == 1) ||
-                    (Math.abs(rowDiff) == 1 && Math.abs(colDiff) == 2)
-            PieceType.BISHOP -> Math.abs(rowDiff) == Math.abs(colDiff) && isPathClear(fromRow, fromCol, toRow, toCol)
-            PieceType.QUEEN -> (rowDiff == 0 || colDiff == 0 || Math.abs(rowDiff) == Math.abs(colDiff)) &&
-                    isPathClear(fromRow, fromCol, toRow, toCol)
-            PieceType.KING -> Math.abs(rowDiff) <= 1 && Math.abs(colDiff) <= 1
+            PieceType.ROOK -> {
+                // Must move in straight line
+                if (rowDiff != 0 && colDiff != 0) return false
+                // Check path is clear
+                isPathClear(fromRow, fromCol, toRow, toCol)
+            }
+            PieceType.KNIGHT -> {
+                // L-shape move
+                (abs(rowDiff) == 2 && abs(colDiff) == 1) ||
+                        (abs(rowDiff) == 1 && abs(colDiff) == 2)
+            }
+            PieceType.BISHOP -> {
+                // Must move diagonally
+                if (abs(rowDiff) != abs(colDiff)) return false
+                // Check path is clear
+                isPathClear(fromRow, fromCol, toRow, toCol)
+            }
+            PieceType.QUEEN -> {
+                // Must move straight or diagonally
+                if (rowDiff != 0 && colDiff != 0 && abs(rowDiff) != abs(colDiff)) return false
+                // Check path is clear
+                isPathClear(fromRow, fromCol, toRow, toCol)
+            }
+            PieceType.KING -> {
+                // One square in any direction
+                abs(rowDiff) <= 1 && abs(colDiff) <= 1
+            }
         }
     }
 
@@ -194,7 +191,22 @@ class ChessBoard {
         return true
     }
 
-    // Get all legal moves for a player
+    // Computer move methods
+    fun makeComputerMove(move: String): Boolean {
+        if (move.length < 4) return false
+
+        try {
+            val fromCol = move[0] - 'a'
+            val fromRow = 8 - (move[1] - '0')
+            val toCol = move[2] - 'a'
+            val toRow = 8 - (move[3] - '0')
+
+            return movePieceSimple(fromRow, fromCol, toRow, toCol)
+        } catch (e: Exception) {
+            return false
+        }
+    }
+
     fun getAllLegalMoves(player: Player): List<Pair<Pair<Int, Int>, Pair<Int, Int>>> {
         val moves = mutableListOf<Pair<Pair<Int, Int>, Pair<Int, Int>>>()
 
@@ -215,27 +227,17 @@ class ChessBoard {
         return moves
     }
 
-    // Get random legal move (for fallback AI)
     fun getRandomLegalMove(player: Player): String? {
         val moves = getAllLegalMoves(player)
         if (moves.isEmpty()) return null
 
         val randomMove = moves.random()
-        return convertToAlgebraic(
-            randomMove.first.first,
-            randomMove.first.second,
-            randomMove.second.first,
-            randomMove.second.second
-        )
-    }
+        val fromRow = randomMove.first.first
+        val fromCol = randomMove.first.second
+        val toRow = randomMove.second.first
+        val toCol = randomMove.second.second
 
-    // Simple AI that picks random legal moves
-    fun getSimpleAIMove(): String? {
-        return getRandomLegalMove(currentPlayer)
-    }
-
-    // Convert coordinates to algebraic notation
-    private fun convertToAlgebraic(fromRow: Int, fromCol: Int, toRow: Int, toCol: Int): String {
+        // Convert to algebraic notation
         val fromFile = ('a' + fromCol).toString()
         val fromRank = (8 - fromRow).toString()
         val toFile = ('a' + toCol).toString()
@@ -244,7 +246,10 @@ class ChessBoard {
         return "$fromFile$fromRank$toFile$toRank"
     }
 
-    // Get FEN representation (for Stockfish)
+    fun getSimpleAIMove(): String? {
+        return getRandomLegalMove(currentPlayer)
+    }
+
     fun getFEN(): String {
         val fenBuilder = StringBuilder()
 

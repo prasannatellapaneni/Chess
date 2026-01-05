@@ -12,12 +12,12 @@ import kotlinx.coroutines.*
 
 class MainActivity : AppCompatActivity() {
 
-    @Suppress("UNUSED_VARIABLE")
-    private lateinit var chessView: ChessView
+    // Changed from private to internal for dialog access
+    internal lateinit var chessView: ChessView
     private lateinit var resetButton: Button
 
-    // Stockfish engine - will use chessView's board for fallback
-    private var stockfishEngine: StockfishEngine? = null
+    // Changed from private to internal
+    internal var stockfishEngine: StockfishEngine? = null
     private val coroutineScope = CoroutineScope(Dispatchers.Main + Job())
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -31,16 +31,15 @@ class MainActivity : AppCompatActivity() {
         // Initialize Stockfish engine
         stockfishEngine = StockfishEngine(this, chessView.getBoard())
 
-        // Check engine status after delay
+        // Check engine status
         coroutineScope.launch {
-            delay(3000)
+            delay(2000)
             val status = if (stockfishEngine?.isReady() == true) {
-                "Stockfish Engine: Ready"
+                "Chess Engine Ready"
             } else {
-                "Using Original Chess Engine"
+                "Using Fallback Engine"
             }
             Log.d("ChessApp", status)
-            Toast.makeText(this@MainActivity, status, Toast.LENGTH_SHORT).show()
         }
 
         chessView.onMoveListener = {
@@ -61,9 +60,8 @@ class MainActivity : AppCompatActivity() {
                     chessView.getBoard().currentPlayer == chessView.getBoard().computerPlayer &&
                     !chessView.getBoard().gameOver) {
 
-                    // Delay computer move slightly for better UX
                     coroutineScope.launch {
-                        delay(500) // Reduced from 2000ms to 500ms
+                        delay(500)
                         makeComputerMove()
                     }
                 }
@@ -147,7 +145,7 @@ class MainActivity : AppCompatActivity() {
                     computerMove = stockfishEngine?.getBestMove(fen)
                 }
 
-                // If Stockfish failed, use simple AI
+                // Fallback to simple AI
                 if (computerMove == null) {
                     computerMove = board.getSimpleAIMove()
                 }
@@ -156,11 +154,8 @@ class MainActivity : AppCompatActivity() {
                     board.computerThinking = false
 
                     if (computerMove != null && board.makeComputerMove(computerMove)) {
-                        // Successfully made computer move
                         chessView.onMoveListener?.invoke()
                         chessView.invalidate()
-
-                        // Play sound
                         chessView.playMoveSound()
                     } else {
                         chessView.invalidate()
@@ -182,30 +177,22 @@ class MainActivity : AppCompatActivity() {
         dialog.show(supportFragmentManager, "StockfishSettingsDialog")
     }
 
-    private fun getMoveHint() {
+    internal fun getMoveHint() {
         val board = chessView.getBoard()
-        val stockfishEngine = this.stockfishEngine
-
-        if (stockfishEngine?.isReady() != true) {
-            Toast.makeText(this, "Engine not ready", Toast.LENGTH_SHORT).show()
-            return
-        }
 
         coroutineScope.launch(Dispatchers.IO) {
             try {
                 val fen = board.getFEN()
-                val suggestions = stockfishEngine.getMoveSuggestions(fen, 3)
+                val suggestions = stockfishEngine?.getMoveSuggestions(fen, 3)
 
                 withContext(Dispatchers.Main) {
-                    if (suggestions.isNotEmpty()) {
+                    if (suggestions != null && suggestions.isNotEmpty()) {
                         val suggestionText = suggestions.joinToString(", ") { it }
                         Toast.makeText(
                             this@MainActivity,
                             "Top moves: $suggestionText",
                             Toast.LENGTH_LONG
                         ).show()
-
-                        // Highlight the best move
                         chessView.highlightSuggestedMove(suggestions[0])
                     } else {
                         Toast.makeText(this@MainActivity, "No suggestions available", Toast.LENGTH_SHORT).show()
@@ -213,7 +200,7 @@ class MainActivity : AppCompatActivity() {
                 }
             } catch (e: Exception) {
                 withContext(Dispatchers.Main) {
-                    Toast.makeText(this@MainActivity, "Hint error: ${e.message}", Toast.LENGTH_SHORT).show()
+                    Toast.makeText(this@MainActivity, "Hint error", Toast.LENGTH_SHORT).show()
                 }
             }
         }

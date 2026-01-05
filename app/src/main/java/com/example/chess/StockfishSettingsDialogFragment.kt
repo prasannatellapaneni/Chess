@@ -6,14 +6,10 @@ import android.view.LayoutInflater
 import android.view.View
 import android.widget.*
 import androidx.appcompat.app.AlertDialog
+import androidx.appcompat.widget.SwitchCompat
 import androidx.fragment.app.DialogFragment
 
 class StockfishSettingsDialogFragment : DialogFragment() {
-
-    private lateinit var switchVsComputer: SwitchCompat
-    private lateinit var radioComputerSide: RadioGroup
-    private lateinit var radioDifficulty: RadioGroup
-    private lateinit var textEngineStatus: TextView
 
     override fun onCreateDialog(savedInstanceState: Bundle?): Dialog {
         val builder = AlertDialog.Builder(requireContext())
@@ -22,24 +18,28 @@ class StockfishSettingsDialogFragment : DialogFragment() {
         val view = inflater.inflate(R.layout.dialog_stockfish_settings, null)
 
         // Initialize views
-        switchVsComputer = view.findViewById(R.id.switchVsComputer)
-        radioComputerSide = view.findViewById(R.id.radioComputerSide)
-        radioDifficulty = view.findViewById(R.id.radioDifficulty)
-        textEngineStatus = view.findViewById(R.id.textEngineStatus)
+        val switchVsComputer = view.findViewById<SwitchCompat>(R.id.switchVsComputer)
+        val radioComputerSide = view.findViewById<RadioGroup>(R.id.radioComputerSide)
+        val radioDifficulty = view.findViewById<RadioGroup>(R.id.radioDifficulty)
+        val textEngineStatus = view.findViewById<TextView>(R.id.textEngineStatus)
+
+        // Get activity
+        val activity = requireActivity() as MainActivity
 
         // Set current values
-        val chessView = (requireActivity() as MainActivity).chessView
-        val board = chessView.getBoard()
+        val board = activity.chessView.getBoard()
+        val stockfishEngine = activity.stockfishEngine
 
         switchVsComputer.isChecked = board.vsComputer
+
         if (board.computerPlayer == Player.WHITE) {
             radioComputerSide.check(R.id.radioComputerWhite)
         } else {
             radioComputerSide.check(R.id.radioComputerBlack)
         }
 
-        // Set difficulty
-        val currentDifficulty = (requireActivity() as MainActivity).stockfishEngine?.getCurrentDifficulty()
+        // Set difficulty - FIXED: Use StockfishEngine.Difficulty enum values
+        val currentDifficulty = stockfishEngine?.getCurrentDifficulty()
         when (currentDifficulty) {
             StockfishEngine.Difficulty.EASY -> radioDifficulty.check(R.id.radioDifficultyEasy)
             StockfishEngine.Difficulty.MEDIUM -> radioDifficulty.check(R.id.radioDifficultyMedium)
@@ -47,47 +47,64 @@ class StockfishSettingsDialogFragment : DialogFragment() {
             else -> radioDifficulty.check(R.id.radioDifficultyMedium)
         }
 
-        // Update engine status
-        val engineStatus = if ((requireActivity() as MainActivity).stockfishEngine?.isReady() == true) {
+        // Engine status
+        textEngineStatus.text = if (stockfishEngine?.isReady() == true) {
             "Engine Status: Ready"
         } else {
-            "Engine Status: Not Available"
+            "Engine Status: Simple AI"
         }
-        textEngineStatus.text = engineStatus
 
-        // Enable/disable computer settings based on toggle
-        updateComputerSettingsEnabled(switchVsComputer.isChecked)
+        // Enable/disable settings
+        updateComputerSettings(switchVsComputer.isChecked, radioComputerSide, radioDifficulty)
 
         switchVsComputer.setOnCheckedChangeListener { _, isChecked ->
-            updateComputerSettingsEnabled(isChecked)
+            updateComputerSettings(isChecked, radioComputerSide, radioDifficulty)
         }
 
         builder.setView(view)
-            .setTitle("Stockfish Engine")
+            .setTitle("Chess Engine Settings")
             .setPositiveButton("Apply") { _, _ ->
-                applySettings()
+                applySettings(switchVsComputer, radioComputerSide, radioDifficulty, activity)
             }
             .setNegativeButton("Cancel", null)
             .setNeutralButton("Get Hint") { _, _ ->
-                getMoveHint()
+                activity.getMoveHint()
             }
 
         return builder.create()
     }
 
-    private fun updateComputerSettingsEnabled(enabled: Boolean) {
+    private fun updateComputerSettings(
+        enabled: Boolean,
+        radioComputerSide: RadioGroup,
+        radioDifficulty: RadioGroup
+    ) {
         val alpha = if (enabled) 1.0f else 0.5f
 
-        radioComputerSide.forEach { it.isEnabled = enabled; it.alpha = alpha }
-        radioDifficulty.forEach { it.isEnabled = enabled; it.alpha = alpha }
+        // Update radio buttons
+        for (i in 0 until radioComputerSide.childCount) {
+            val child = radioComputerSide.getChildAt(i)
+            child.isEnabled = enabled
+            child.alpha = alpha
+        }
+
+        for (i in 0 until radioDifficulty.childCount) {
+            val child = radioDifficulty.getChildAt(i)
+            child.isEnabled = enabled
+            child.alpha = alpha
+        }
     }
 
-    private fun applySettings() {
-        val chessView = (requireActivity() as MainActivity).chessView
-        val board = chessView.getBoard()
-        val stockfishEngine = (requireActivity() as MainActivity).stockfishEngine
+    private fun applySettings(
+        switchVsComputer: SwitchCompat,
+        radioComputerSide: RadioGroup,
+        radioDifficulty: RadioGroup,
+        activity: MainActivity
+    ) {
+        val board = activity.chessView.getBoard()
+        val stockfishEngine = activity.stockfishEngine
 
-        // Update vs computer toggle
+        // Update vs computer
         board.vsComputer = switchVsComputer.isChecked
 
         // Update computer side
@@ -96,7 +113,7 @@ class StockfishSettingsDialogFragment : DialogFragment() {
             else -> Player.BLACK
         }
 
-        // Update difficulty
+        // Update difficulty - FIXED: Direct enum reference
         val difficulty = when (radioDifficulty.checkedRadioButtonId) {
             R.id.radioDifficultyEasy -> StockfishEngine.Difficulty.EASY
             R.id.radioDifficultyHard -> StockfishEngine.Difficulty.HARD
@@ -105,48 +122,17 @@ class StockfishSettingsDialogFragment : DialogFragment() {
 
         stockfishEngine?.setDifficulty(difficulty)
 
-        // If computer should move first
-        if (board.vsComputer && board.currentPlayer == board.computerPlayer && !board.gameOver) {
-            (requireActivity() as MainActivity).makeComputerMove()
-        }
-
-        // Show toast
+        // Show message
         val message = if (board.vsComputer) {
             "Playing vs Computer (${difficulty})"
         } else {
             "Playing vs Human"
         }
         Toast.makeText(requireContext(), message, Toast.LENGTH_SHORT).show()
-    }
 
-    private fun getMoveHint() {
-        val chessView = (requireActivity() as MainActivity).chessView
-        val board = chessView.getBoard()
-        val stockfishEngine = (requireActivity() as MainActivity).stockfishEngine
-
-        if (stockfishEngine?.isReady() != true) {
-            Toast.makeText(requireContext(), "Engine not ready", Toast.LENGTH_SHORT).show()
-            return
-        }
-
-        // Get FEN position
-        val fen = board.getFEN()
-
-        // Get move suggestions
-        val suggestions = stockfishEngine.getMoveSuggestions(fen, 3)
-
-        if (suggestions.isNotEmpty()) {
-            val suggestionText = suggestions.joinToString(", ") { it }
-            Toast.makeText(
-                requireContext(),
-                "Top moves: $suggestionText",
-                Toast.LENGTH_LONG
-            ).show()
-
-            // Highlight the best move on the board
-            chessView.highlightSuggestedMove(suggestions[0])
-        } else {
-            Toast.makeText(requireContext(), "No suggestions available", Toast.LENGTH_SHORT).show()
+        // If computer should move first
+        if (board.vsComputer && board.currentPlayer == board.computerPlayer && !board.gameOver) {
+            activity.makeComputerMove()
         }
     }
 }
