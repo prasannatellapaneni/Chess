@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Base colors -->
+    <color name="white">#FFFFFFFF</color>
+    <color name="black">#FF000000</color>
+    <color name="purple_500">#FF6200EE</color>
+
+    <!-- Classic Chess Theme (Default) -->
+    <color name="classic_brown">#B58863</color>
+    <color name="classic_dark_brown">#7D5A3E</color>
+    <color name="classic_tan">#F0D9B5</color>
+    <color name="classic_dark_tan">#D9C19E</color>
+
+    <!-- Green Theme -->
+    <color name="green_primary">#779556</color>
+    <color name="green_primary_dark">#556D39</color>
+    <color name="green_secondary">#EBECD0</color>
+    <color name="green_secondary_dark">#D4D6A0</color>
+
+    <!-- Blue Theme -->
+    <color name="blue_primary">#4287f5</color>
+    <color name="blue_primary_dark">#1a5bcb</color>
+    <color name="blue_secondary">#a3c4f3</color>
+    <color name="blue_secondary_dark">#7aa3e8</color>
+
+    <!-- Purple Theme -->
+    <color name="purple_primary">#9c27b0</color>
+    <color name="purple_primary_dark">#6a0080</color>
+    <color name="purple_secondary">#e1bee7</color>
+    <color name="purple_secondary_dark">#af8eb5</color>
+
+
+    <!-- Launcher icon background -->
+    <color name="ic_launcher_background">#B58863</color>
+
+    <!-- Board square colors (these will be used in ChessView) -->
+    <color name="light_square_classic">#F0D9B5</color>
+    <color name="dark_square_classic">#B58863</color>
+    <color name="light_square_green">#EBECD0</color>
+    <color name="dark_square_green">#779556</color>
+    <color name="light_square_blue">#A3C4F3</color>
+    <color name="dark_square_blue">#4287F5</color>
+    <color name="light_square_purple">#E1BEE7</color>
+    <color name="dark_square_purple">#9C27B0</color>
+
+</resources>

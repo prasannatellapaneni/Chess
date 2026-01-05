@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="512dp"
+    android:height="512dp"
+    android:viewportWidth="512"
+    android:viewportHeight="512">
+
+    <!-- Chess Knight Base -->
+    <path
+        android:fillColor="#FFD700"
+    android:pathData="M256,32C132.3,32 32,132.3 32,256s100.3,224 224,224 224-100.3 224-224S379.7,32 256,32z"/>
+
+    <!-- Chess Knight Design -->
+    <path
+        android:fillColor="#000000"
+    android:pathData="M256,96c-88.4,0-160,71.6-160,160s71.6,160 160,160 160-71.6 160-160S344.4,96 256,96z
+    M256,128c70.7,0 128,57.3 128,128s-57.3,128-128,128S128,326.7 128,256 185.3,128 256,128z"/>
+
+    <!-- Knight Head -->
+    <path
+        android:fillColor="#000000"
+        android:pathData="M288,192c0-17.7-14.3-32-32-32s-32,14.3-32,32 14.3,32 32,32S288,209.7 288,192z"/>
+
+    <!-- Knight Body -->
+    <path
+        android:fillColor="#000000"
+        android:pathData="M256,224c-8.8,0-16,7.2-16,16v64c0,8.8 7.2,16 16,16s16-7.2 16-16v-64C272,231.2 264.8,224 256,224z"/>
+
+</vector>

@@ -1,0 +1,43 @@
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <!-- Base theme -->
+    <style name="Theme.ChessApp" parent="Theme.MaterialComponents.DayNight.DarkActionBar">
+        <item name="colorPrimary">@color/classic_brown</item>
+        <item name="colorPrimaryVariant">@color/classic_dark_brown</item>
+        <item name="colorOnPrimary">@color/white</item>
+        <item name="colorSecondary">@color/classic_tan</item>
+        <item name="colorSecondaryVariant">@color/classic_dark_tan</item>
+        <item name="colorOnSecondary">@color/black</item>
+        <item name="android:statusBarColor">?attr/colorPrimaryVariant</item>
+    </style>
+
+    <!-- Green Theme -->
+    <style name="Theme.ChessApp.Green" parent="Theme.ChessApp">
+        <item name="colorPrimary">@color/green_primary</item>
+        <item name="colorPrimaryVariant">@color/green_primary_dark</item>
+        <item name="colorSecondary">@color/green_secondary</item>
+        <item name="colorSecondaryVariant">@color/green_secondary_dark</item>
+    </style>
+
+    <!-- Blue Theme -->
+    <style name="Theme.ChessApp.Blue" parent="Theme.ChessApp">
+        <item name="colorPrimary">@color/blue_primary</item>
+        <item name="colorPrimaryVariant">@color/blue_primary_dark</item>
+        <item name="colorSecondary">@color/blue_secondary</item>
+        <item name="colorSecondaryVariant">@color/blue_secondary_dark</item>
+    </style>
+
+    <!-- Purple Theme -->
+    <style name="Theme.ChessApp.Purple" parent="Theme.ChessApp">
+        <item name="colorPrimary">@color/purple_primary</item>
+        <item name="colorPrimaryVariant">@color/purple_primary_dark</item>
+        <item name="colorSecondary">@color/purple_secondary</item>
+        <item name="colorSecondaryVariant">@color/purple_secondary_dark</item>
+    </style>
+
+
+
+    <!-- Theme for theme selection dialog -->
+    <style name="ThemeSelectionDialog" parent="ThemeOverlay.MaterialComponents.Dialog.Alert">
+        <item name="android:windowBackground">@android:color/transparent</item>
+    </style>
+</resources>
